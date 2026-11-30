@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BloodConnect | Donation Camp Coordinator</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; scroll-behavior:smooth; }
+body { background:#f7f8fc; color:#333; }
+header { background:#c62828; color:white; padding:18px 7%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+header h1 { font-size:26px; }
+nav a { color:white; text-decoration:none; margin:10px; font-weight:bold; }
+nav a:hover { text-decoration:underline; }
+.hero { background:linear-gradient(120deg,#c62828,#ef5350); color:white; text-align:center; padding:65px 20px; }
+.hero h2 { font-size:38px; margin-bottom:15px; }
+.hero p { font-size:18px; margin-bottom:25px; }
+.btn { display:inline-block; padding:12px 22px; background:white; color:#c62828; text-decoration:none; border-radius:6px; font-weight:bold; }
+.btn:hover { background:#ffe5e5; }
+.container { width:90%; max-width:1150px; margin:auto; padding:40px 0; }
+.section-title { text-align:center; color:#c62828; margin-bottom:25px; font-size:28px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+.card { background:white; padding:24px; border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); }
+.card h3 { color:#c62828; margin-bottom:12px; }
+.card p { line-height:1.6; }
+.form-box { background:white; max-width:700px; margin:auto; padding:30px; border-radius:12px; box-shadow:0 3px 12px rgba(0,0,0,0.08); }
+label { display:block; margin-top:15px; font-weight:bold; }
+input, select, textarea { width:100%; padding:12px; margin-top:8px; border:1px solid #ccc; border-radius:6px; }
+input[type="checkbox"] { width:auto; margin-right:8px; }
+.check-item { font-weight:normal; margin:12px 0; }
+.submit-btn { background:#c62828; color:white; border:none; padding:13px; width:100%; margin-top:20px; border-radius:6px; font-size:16px; cursor:pointer; }
+.submit-btn:hover { background:#a51d1d; }
+.dashboard { background:#fff0f0; border-radius:12px; padding:25px; }
+.stat { text-align:center; padding:20px; background:white; border-radius:10px; }
+.stat h2 { color:#c62828; font-size:32px; margin-bottom:8px; }
+footer { background:#292929; color:white; text-align:center; padding:25px; margin-top:30px; }
+footer p { margin:8px; }
+
+/* added for working features */
+.msg { padding:12px; border-radius:6px; margin-top:15px; font-size:14px; line-height:1.5; }
+.msg.ok { background:#e8f5e9; color:#2e7d32; }
+.msg.bad { background:#ffebee; color:#c62828; }
+.msg ul { margin:6px 0 0 18px; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:9px 6px; border-bottom:1px solid #eee; }
+th { color:#777; }
+.tag { display:inline-block; padding:2px 9px; border-radius:10px; font-size:12px; color:white; background:#999; }
+.tag.ok { background:#2e7d32; } .tag.bad { background:#c62828; } .tag.warn { background:#ef6c00; }
+.mini { border:0; padding:6px 10px; border-radius:5px; color:white; cursor:pointer; font-size:12px; margin:2px; background:#555; }
+.mini.ok { background:#2e7d32; } .mini.bad { background:#c62828; }
+.bar { background:#eee; height:8px; border-radius:4px; margin-top:8px; overflow:hidden; }
+.bar i { display:block; height:100%; background:#c62828; }
+.muted { color:#777; font-size:14px; }
+.reminder { border-bottom:1px solid #eee; padding:12px 0; }
+.reminder:last-child { border-bottom:0; }
+.linkbtn { background:none; border:0; color:#c62828; cursor:pointer; text-decoration:underline; font-size:13px; margin-top:6px; }
+
+@media (max-width:600px) {
+    header { flex-direction:column; gap:15px; }
+    nav { text-align:center; }
+    nav a { display:inline-block; margin:7px; }
+    .hero h2 { font-size:28px; }
+    .form-box { padding:20px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+    <h1>🩸 BloodConnect</h1>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#camps">Camps</a>
+        <a href="#eligibility">Eligibility</a>
+        <a href="#register">Register</a>
+        <a href="#appointment">Appointment</a>
+        <a href="#history">History</a>
+        <a href="#reminders">Reminders</a>
+        <a href="#dashboard">Dashboard</a>
+    </nav>
+</header>
+
+<!-- HOME -->
+<section class="hero" id="home">
+    <h2>Donate Blood, Save Lives</h2>
+    <p>One donation can make a difference in someone's life.</p>
+    <a href="#eligibility" class="btn">Become a Donor</a>
+</section>
+
+<!-- CAMP LISTINGS -->
+<section class="container" id="camps">
+    <h2 class="section-title">Upcoming Blood Donation Camps</h2>
+    <div class="cards" id="campCards"></div>
+</section>
+
+<!-- ELIGIBILITY CHECKLIST -->
+<section class="container" id="eligibility">
+    <h2 class="section-title">Step 1: Donor Eligibility Checklist</h2>
+
+    <form class="form-box" id="eligForm">
+        <p>Please review these basic criteria. Final eligibility must be assessed by qualified blood-bank staff.</p>
+
+        <label>Age</label>
+        <input type="number" id="eAge" min="1" max="100" placeholder="Your age" required>
+
+        <label>Weight (kg)</label>
+        <input type="number" id="eWeight" min="1" placeholder="Your weight in kg" required>
+
+        <label>Last donation date (leave empty if never)</label>
+        <input type="date" id="eLast">
+
+        <label class="check-item"><input type="checkbox" id="eHealthy"> I am feeling healthy today (no fever, cold or infection).</label>
+        <label class="check-item"><input type="checkbox" id="eGuide"> I have read the donation guidelines.</label>
+        <label class="check-item"><input type="checkbox" id="eHonest"> I will answer the medical screening questions honestly.</label>
+
+        <button type="submit" class="submit-btn">Check Eligibility</button>
+        <div id="eligResult"></div>
+    </form>
+</section>
+
+<!-- DONOR REGISTRATION -->
+<section class="container" id="register">
+    <h2 class="section-title">Step 2: Donor Registration</h2>
+
+    <form class="form-box" id="regForm">
+        <label>Full Name</label>
+        <input type="text" id="rName" placeholder="Enter your full name" required>
+
+        <label>Blood Group</label>
+        <select id="rGroup" required>
+            <option value="">Select Blood Group</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+
+        <label>Phone Number</label>
+        <input type="tel" id="rPhone" placeholder="10 digit phone number" pattern="[0-9]{10}" title="Enter a 10 digit number" required>
+
+        <label>Email Address</label>
+        <input type="email" id="rEmail" placeholder="Enter email address">
+
+        <label>City</label>
+        <input type="text" id="rCity" placeholder="Enter your city">
+
+        <button type="submit" class="submit-btn">Register as Donor</button>
+        <div id="regResult"></div>
+    </form>
+</section>
+
+<!-- APPOINTMENT BOOKING -->
+<section class="container" id="appointment">
+    <h2 class="section-title">Step 3: Book Your Appointment</h2>
+
+    <form class="form-box" id="apptForm">
+        <label>Donor</label>
+        <select id="aDonor" required></select>
+
+        <label>Select Donation Camp</label>
+        <select id="aCamp" required></select>
+
+        <label>Camp Date</label>
+        <input type="text" id="aDate" readonly>
+
+        <label>Select Time Slot</label>
+        <select id="aSlot" required></select>
+
+        <button type="submit" class="submit-btn">Book Appointment</button>
+        <div id="apptResult"></div>
+    </form>
+</section>
+
+<!-- DONATION HISTORY -->
+<section class="container" id="history">
+    <h2 class="section-title">Donation History</h2>
+    <div class="card">
+        <label style="margin-top:0">Select donor</label>
+        <select id="hDonor"></select>
+        <div id="historyBox" style="margin-top:15px"></div>
+    </div>
+</section>
+
+<!-- REMINDERS -->
+<section class="container" id="reminders">
+    <h2 class="section-title">Donation Reminders</h2>
+    <div class="card" id="reminderBox"></div>
+</section>
+
+<!-- ORGANIZER DASHBOARD -->
+<section class="container" id="dashboard">
+    <h2 class="section-title">Organizer Dashboard</h2>
+
+    <div class="dashboard">
+        <div class="cards" id="stats"></div>
+        <br>
+
+        <div class="card">
+            <h3>Camp Fill Status</h3>
+            <div id="fillBox"></div>
+        </div>
+        <br>
+
+        <div class="card">
+            <h3>Appointments &amp; Attendance</h3>
+            <p class="muted" style="margin-bottom:10px">Mark each donor as Donated or No-show on the camp day.</p>
+            <div class="table-wrap" id="attBox"></div>
+        </div>
+        <br>
+
+        <div class="card">
+            <h3>Registered Donors</h3>
+            <div class="table-wrap" id="donorBox"></div>
+        </div>
+        <br>
+
+        <div style="text-align:center">
+            <button class="mini" id="demoBtn">Load demo data</button>
+            <button class="mini bad" id="resetBtn">Clear all data</button>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <h2>🩸 BloodConnect</h2>
+    <p>Donate Blood. Give Someone Another Chance at Life.</p>
+    <p>© 2026 BloodConnect | Blood Donation Camp Coordinator</p>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+const hr = h => { const s = h >= 12 ? 'PM' : 'AM', x = h % 12 || 12; return x + ':00 ' + s; };
+const slotLabel = h => hr(h) + ' – ' + hr(h + 1);
+const GAP_DAYS = 90, PER_SLOT = 5;
+
+// Camps are fixed (from the original page); donors/appointments are stored in the browser
+const CAMPS = [
+    { id:'c1', name:'College Blood Camp',   icon:'🏥', date:'2026-12-15', place:'University Campus', start:9,  end:15 },
+    { id:'c2', name:'Community Blood Camp', icon:'❤️', date:'2026-12-20', place:'Community Hall',    start:10, end:16 },
+    { id:'c3', name:'City Blood Camp',      icon:'🩸', date:'2026-12-28', place:'City Hospital',     start:9,  end:14 }
+];
+const slotsOf = c => { const a = []; for (let h = c.start; h < c.end; h++) a.push(h); return a; };
+const camp = id => CAMPS.find(c => c.id === id);
+
+let DB = JSON.parse(localStorage.getItem('bloodconnect') || 'null') || { donors:[], appts:[] };
+const save = () => localStorage.setItem('bloodconnect', JSON.stringify(DB));
+const donor = id => DB.donors.find(d => d.id === id);
+const activeAppts = () => DB.appts.filter(a => a.status !== 'noshow');
+const bookedIn = (cid, h) => activeAppts().filter(a => a.campId === cid && a.hour === h).length;
+const campCapacity = c => slotsOf(c).length * PER_SLOT;
+const campBooked = c => activeAppts().filter(a => a.campId === c.id).length;
+const lastDonation = d => {
+    const dates = DB.appts.filter(a => a.donorId === d.id && a.status === 'donated').map(a => camp(a.campId).date);
+    const all = d.lastDonation ? dates.concat(d.lastDonation) : dates;
+    return all.sort().pop() || '';
+};
+
+let eligibleProfile = null; // set when the checklist passes
+
+// ---------- Camps ----------
+function renderCamps() {
+    $('campCards').innerHTML = CAMPS.map(c => {
+        const left = campCapacity(c) - campBooked(c);
+        return `<div class="card">
+            <h3>${c.icon} ${c.name}</h3>
+            <p><strong>Date:</strong> ${fmtDate(c.date)}</p>
+            <p><strong>Location:</strong> ${c.place}</p>
+            <p><strong>Time:</strong> ${hr(c.start)} – ${hr(c.end)}</p>
+            <p><strong>Slots left:</strong> ${left} of ${campCapacity(c)}</p>
+            <div class="bar"><i style="width:${Math.round((campCapacity(c) - left) / campCapacity(c) * 100)}%"></i></div>
+        </div>`;
+    }).join('');
+}
+
+// ---------- Eligibility ----------
+$('eligForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const age = +$('eAge').value, weight = +$('eWeight').value, last = $('eLast').value;
+    const bad = [];
+    if (age < 18 || age > 65) bad.push('Age must be between 18 and 65.');
+    if (weight < 50) bad.push('Weight must be at least 50 kg.');
+    if (last && daysBetween(last, todayStr()) < GAP_DAYS) bad.push(`At least ${GAP_DAYS} days must pass between donations.`);
+    if (!$('eHealthy').checked) bad.push('You must be feeling healthy today.');
+    if (!$('eGuide').checked) bad.push('Please confirm you have read the donation guidelines.');
+    if (!$('eHonest').checked) bad.push('Please confirm you will answer screening questions honestly.');
+
+    if (bad.length) {
+        eligibleProfile = null;
+        $('eligResult').innerHTML = `<div class="msg bad"><b>Not eligible right now:</b><ul>${bad.map(b => `<li>${b}</li>`).join('')}</ul></div>`;
+    } else {
+        eligibleProfile = { age, weight, lastDonation: last };
+        $('eligResult').innerHTML = `<div class="msg ok">✅ You are eligible to donate. Please continue to <a href="#register">registration</a>.</div>`;
+    }
+});
+
+// ---------- Registration ----------
+$('regForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const phone = $('rPhone').value.trim();
+    if (!eligibleProfile) {
+        $('regResult').innerHTML = '<div class="msg bad">Please pass the eligibility checklist (Step 1) first.</div>';
+        return;
+    }
+    if (DB.donors.some(d => d.phone === phone)) {
+        $('regResult').innerHTML = '<div class="msg bad">A donor with this phone number is already registered.</div>';
+        return;
+    }
+    DB.donors.push({
+        id: uid(), name: $('rName').value.trim(), group: $('rGroup').value, phone,
+        email: $('rEmail').value.trim(), city: $('rCity').value.trim(),
+        age: eligibleProfile.age, weight: eligibleProfile.weight, lastDonation: eligibleProfile.lastDonation
+    });
+    save();
+    $('regResult').innerHTML = `<div class="msg ok">🎉 ${esc($('rName').value)} is registered. Now <a href="#appointment">book an appointment</a>.</div>`;
+    $('regForm').reset();
+    eligibleProfile = null;
+    $('eligForm').reset();
+    $('eligResult').innerHTML = '';
+    renderAll();
+});
+
+// ---------- Appointment ----------
+function fillApptSelects() {
+    const dSel = $('aDonor'), cSel = $('aCamp');
+    const dv = dSel.value, cv = cSel.value;
+    dSel.innerHTML = DB.donors.length
+        ? DB.donors.map(d => `<option value="${d.id}">${esc(d.name)} (${d.group})</option>`).join('')
+        : '<option value="">No registered donors yet</option>';
+    cSel.innerHTML = CAMPS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    if (dv && donor(dv)) dSel.value = dv;
+    if (cv) cSel.value = cv;
+    fillSlots();
+}
+function fillSlots() {
+    const c = camp($('aCamp').value);
+    $('aDate').value = fmtDate(c.date);
+    $('aSlot').innerHTML = slotsOf(c).map(h => {
+        const left = PER_SLOT - bookedIn(c.id, h);
+        return `<option value="${h}" ${left <= 0 ? 'disabled' : ''}>${slotLabel(h)} (${left <= 0 ? 'full' : left + ' left'})</option>`;
+    }).join('');
+}
+$('aCamp').addEventListener('change', fillSlots);
+
+$('apptForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = donor($('aDonor').value), c = camp($('aCamp').value), hour = +$('aSlot').value;
+    const out = $('apptResult');
+    if (!d) { out.innerHTML = '<div class="msg bad">Please register a donor first.</div>'; return; }
+    const last = lastDonation(d);
+    if (last && daysBetween(last, c.date) < GAP_DAYS) {
+        out.innerHTML = `<div class="msg bad">${esc(d.name)} donated on ${fmtDate(last)} and will not be eligible again by ${fmtDate(c.date)}.</div>`;
+        return;
+    }
+    if (activeAppts().some(a => a.donorId === d.id && a.status === 'booked')) {
+        out.innerHTML = '<div class="msg bad">This donor already has an upcoming appointment.</div>';
+        return;
+    }
+    if (bookedIn(c.id, hour) >= PER_SLOT) { out.innerHTML = '<div class="msg bad">That slot is full. Choose another.</div>'; return; }
+    DB.appts.push({ id: uid(), donorId: d.id, campId: c.id, hour, status: 'booked', reminded: false });
+    save();
+    out.innerHTML = `<div class="msg ok">✅ Booked: ${esc(d.name)} at ${c.name}, ${fmtDate(c.date)}, ${slotLabel(hour)}.</div>`;
+    renderAll();
+});
+
+// ---------- History ----------
+function renderHistory() {
+    const sel = $('hDonor'), cur = sel.value;
+    sel.innerHTML = DB.donors.length
+        ? DB.donors.map(d => `<option value="${d.id}">${esc(d.name)} (${d.group})</option>`).join('')
+        : '<option value="">No donors yet</option>';
+    if (cur && donor(cur)) sel.value = cur;
+    const d = donor(sel.value);
+    if (!d) { $('historyBox').innerHTML = '<p class="muted">Register a donor to see history.</p>'; return; }
+    const rows = DB.appts.filter(a => a.donorId === d.id && a.status === 'donated');
+    let html = '';
+    if (d.lastDonation) html += `<p class="muted">Earlier donation (self-reported): ${fmtDate(d.lastDonation)}</p>`;
+    if (rows.length) {
+        html += `<div class="table-wrap"><table><tr><th>Date</th><th>Camp</th><th>Status</th><th>Next eligible</th></tr>` +
+            rows.map(a => { const c = camp(a.campId), n = new Date(c.date + 'T00:00'); n.setDate(n.getDate() + GAP_DAYS);
+                return `<tr><td>${fmtDate(c.date)}</td><td>${c.name}</td><td><span class="tag ok">Completed</span></td><td>${fmtDate(n.toISOString().slice(0, 10))}</td></tr>`; }).join('') +
+            '</table></div>';
+    } else {
+        html += '<p class="muted">No donations recorded at our camps yet.</p>';
+    }
+    $('historyBox').innerHTML = html;
+}
+$('hDonor').addEventListener('change', renderHistory);
+
+// ---------- Reminders ----------
+function renderReminders() {
+    const list = DB.appts.filter(a => a.status === 'booked').sort((a, b) => camp(a.campId).date.localeCompare(camp(b.campId).date));
+    let html = `<h3>🔔 Upcoming appointment reminders</h3>
+        <p class="muted" style="margin-bottom:10px">Stay hydrated, eat a good meal before donating, and follow the instructions given by medical staff.</p>`;
+    if (!list.length) html += '<p class="muted">No booked appointments yet.</p>';
+    html += list.map(a => {
+        const d = donor(a.donorId), c = camp(a.campId), days = daysBetween(todayStr(), c.date);
+        const msg = `Hi ${d.name}, reminder: blood donation at ${c.name}, ${c.place} on ${fmtDate(c.date)} at ${hr(a.hour)}. Please eat well and stay hydrated. Thank you!`;
+        const when = days < 0 ? 'past' : days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`;
+        return `<div class="reminder">
+            <b>${esc(d.name)}</b> · ${c.name} · ${fmtDate(c.date)}, ${hr(a.hour)}
+            <span class="tag ${days <= 3 ? 'warn' : ''}">${when}</span>
+            ${a.reminded ? '<span class="tag ok">reminder sent</span>' : ''}
+            <p class="muted">${esc(msg)}</p>
+            <a class="linkbtn" href="sms:${d.phone}?body=${encodeURIComponent(msg)}" data-rem="${a.id}">Send SMS</a>
+            <button class="linkbtn" data-rem="${a.id}">Mark as sent</button>
+        </div>`;
+    }).join('');
+
+    const again = DB.donors.filter(d => { const l = lastDonation(d); return l && daysBetween(l, todayStr()) >= GAP_DAYS; });
+    if (again.length) {
+        html += `<h3 style="margin-top:18px">💉 Ready to donate again</h3>` +
+            again.map(d => `<p class="muted">${esc(d.name)} (${d.group}) · last donated ${fmtDate(lastDonation(d))} · ${esc(d.phone)}</p>`).join('');
+    }
+    $('reminderBox').innerHTML = html;
+}
+
+// ---------- Dashboard ----------
+function renderDashboard() {
+    const donated = DB.appts.filter(a => a.status === 'donated').length;
+    const noshow = DB.appts.filter(a => a.status === 'noshow').length;
+    const rate = donated + noshow ? Math.round(noshow / (donated + noshow) * 100) : 0;
+    $('stats').innerHTML = [
+        [CAMPS.length, 'Total Camps'], [DB.donors.length, 'Registered Donors'],
+        [DB.appts.filter(a => a.status === 'booked').length, 'Appointments Booked'],
+        [donated, 'Donations Completed'], [rate + '%', 'No-show Rate']
+    ].map(([n, l]) => `<div class="stat"><h2>${n}</h2><p>${l}</p></div>`).join('');
+
+    $('fillBox').innerHTML = CAMPS.map(c => {
+        const b = campBooked(c), cap = campCapacity(c);
+        return `<div style="margin-bottom:12px"><b>${c.name}</b> · ${fmtDate(c.date)} <span class="muted">(${b}/${cap} slots)</span>
+            <div class="bar"><i style="width:${Math.round(b / cap * 100)}%"></i></div></div>`;
+    }).join('');
+
+    $('attBox').innerHTML = DB.appts.length
+        ? `<table><tr><th>Donor</th><th>Camp</th><th>Time</th><th>Status</th><th>Action</th></tr>` +
+          DB.appts.map(a => { const d = donor(a.donorId), c = camp(a.campId);
+              const cls = a.status === 'donated' ? 'ok' : a.status === 'noshow' ? 'bad' : 'warn';
+              const label = { booked:'Booked', donated:'Donated', noshow:'No-show' }[a.status];
+              return `<tr><td>${esc(d.name)} (${d.group})</td><td>${c.name}<br><span class="muted">${fmtDate(c.date)}</span></td><td>${hr(a.hour)}</td>
+                <td><span class="tag ${cls}">${label}</span></td>
+                <td>${a.status === 'booked' ? `<button class="mini ok" data-att="${a.id}" data-s="donated">Donated</button><button class="mini bad" data-att="${a.id}" data-s="noshow">No-show</button>` : ''}
+                    <button class="mini" data-del="${a.id}">Remove</button></td></tr>`; }).join('') + '</table>'
+        : '<p class="muted">No appointments yet.</p>';
+
+    $('donorBox').innerHTML = DB.donors.length
+        ? `<table><tr><th>Name</th><th>Group</th><th>Phone</th><th>City</th></tr>` +
+          DB.donors.map(d => `<tr><td>${esc(d.name)}</td><td>${d.group}</td><td>${esc(d.phone)}</td><td>${esc(d.city || '-')}</td></tr>`).join('') + '</table>'
+        : '<p class="muted">No donors registered yet.</p>';
+}
+
+document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.dataset.att) { DB.appts.find(a => a.id === t.dataset.att).status = t.dataset.s; save(); renderAll(); }
+    if (t.dataset.del) { DB.appts = DB.appts.filter(a => a.id !== t.dataset.del); save(); renderAll(); }
+    if (t.dataset.rem) { DB.appts.find(a => a.id === t.dataset.rem).reminded = true; save(); setTimeout(renderAll, 400); }
+});
+
+$('demoBtn').addEventListener('click', () => {
+    if (DB.donors.length && !confirm('This adds demo donors to your existing data. Continue?')) return;
+    const mk = (n, g, p, city) => ({ id: uid(), name: n, group: g, phone: p, email: '', city, age: 28, weight: 65, lastDonation: '' });
+    const a = mk('Rahul Sharma', 'O+', '9800000001', 'Amritsar'), b = mk('Priya Singh', 'A+', '9800000002', 'Amritsar'), c = mk('Aman Verma', 'B+', '9800000003', 'Jalandhar');
+    DB.donors.push(a, b, c);
+    DB.appts.push({ id: uid(), donorId: a.id, campId: 'c1', hour: 9, status: 'booked', reminded: false },
+                  { id: uid(), donorId: b.id, campId: 'c1', hour: 10, status: 'donated', reminded: true },
+                  { id: uid(), donorId: c.id, campId: 'c2', hour: 11, status: 'noshow', reminded: true });
+    save(); renderAll();
+});
+$('resetBtn').addEventListener('click', () => {
+    if (confirm('Delete all donors and appointments?')) { DB = { donors:[], appts:[] }; save(); renderAll(); }
+});
+
+function renderAll() { renderCamps(); fillApptSelects(); renderHistory(); renderReminders(); renderDashboard(); }
+renderAll();
+</script>
+</body>
+</html>
